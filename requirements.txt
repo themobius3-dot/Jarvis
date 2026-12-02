@@ -1,0 +1,32 @@
+# Core — only this is required for --text / --demo to work.
+# Unpinned: Python 3.14 needs latest wheels (Pillow 11.0.0 / psutil 6.1.0
+# have no cp314 Windows wheels and fail to build from source).
+requests
+psutil
+Pillow>=12.0.0
+
+# Voice — optional, guarded. Jarvis falls back to text if these are missing.
+faster-whisper==1.0.3
+# piper-tts==1.2.0 — REMOVED 2026-11-30: piper-phonemize has no wheel for
+# Python 3.14 (cp314), pip fails the whole install. Jarvis falls back to
+# pyttsx3 (Windows SAPI voice) which works fine for demos. Only add piper
+# back on Python 3.11/3.12.
+sounddevice==0.5.1
+pyttsx3==2.90
+
+# Windows-only, optional. Real volume control; without it volume is simulated.
+# Install on Windows only: pip install pycaw==20240210
+# pycaw==20240210
+# NOTE 2026-11-30: pycaw 20260927 fails on Connor's Nitro with
+# "'AudioDevice' object has no attribute 'Activate'" — volume falls back
+# to winmm waveOut in jarvis/tools.py, which works. Leave pycaw out
+# unless a newer pycaw fixes Activate.
+
+# Desktop app — optional. app.py uses CustomTkinter if present, else
+# plain tkinter (ships with Python on Windows). Unpinned so Python 3.14
+# gets a working wheel.
+customtkinter
+
+# Voice (Edge TTS) — optional, needs internet, not local.
+# pip install edge-tts — voice is en-GB-ThomasNeural in config.toml.
+# edge-tts

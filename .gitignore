@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+data/notes.txt
+data/reminders.txt
+*.onnx
+*.onnx.json
+.env
+config.toml
+venv/
+.venv/

@@ -1,0 +1,43 @@
+# Jarvis v2 — demo config
+# Copy to config.toml and edit. No cloud keys needed by default.
+
+[ollama]
+# Ollama runs on your PC at 11434. If it's not running, Jarvis falls back
+# to the local keyword router so the demo still works.
+base_url = "http://localhost:11434"
+model = "qwen3:4b"          # try qwen3:8b or llama3.1:8b if you have VRAM to spare
+# Optional: point at any OpenAI-compatible endpoint instead (LM Studio, etc.)
+# openai_base_url = "http://localhost:1234/v1"
+# openai_api_key = ""
+timeout_seconds = 30
+
+[voice]
+# Piper voice file — download one, put the path here.
+# Example: en_GB-ryan-medium.onnx from rhasspy/piper-voices
+piper_voice = ""            # empty = use pyttsx3 / print-only fallback
+speak_rate = 1.0
+listen_seconds = 8
+
+[wake]
+word = "hey jarvis"
+double_clap = true
+# If wake-word fails, press Enter / hold Space. Demo never blocks on this.
+
+[hud]
+enabled = true
+port = 8765
+host = "127.0.0.1"
+
+[demo]
+# Apps Jarvis is allowed to open by name. Add your own here.
+[demo.apps]
+spotify = "spotify"
+chrome = "chrome"
+notepad = "notepad"
+calculator = "calc"
+code = "code"
+explorer = "explorer"
+
+[paths]
+notes_file = "data/notes.txt"
+reminders_file = "data/reminders.txt"

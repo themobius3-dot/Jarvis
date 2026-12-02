@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS — Local</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #020617; color: #a5f3fc; font-family: "Segoe UI", system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px; }
+  h1 { letter-spacing: .35em; font-size: 20px; color: #22d3ee; margin-bottom: 4px; }
+  .sub { color: #64748b; font-size: 12px; letter-spacing: .2em; margin-bottom: 20px; }
+  .core { width: 180px; height: 180px; border-radius: 50%; border: 2px solid #22d3ee;
+    box-shadow: 0 0 40px #0891b2, inset 0 0 40px #0e7490; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; letter-spacing: .15em; text-align: center; transition: box-shadow .3s; }
+  .core.Listening { box-shadow: 0 0 70px #22d3ee, inset 0 0 50px #22d3ee; animation: pulse 1s infinite; }
+  .core.Thinking { box-shadow: 0 0 70px #f59e0b, inset 0 0 50px #f59e0b; animation: pulse .5s infinite; }
+  .core.Speaking { box-shadow: 0 0 70px #34d399, inset 0 0 50px #34d399; animation: pulse .7s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.05); } }
+  .bar-wrap { width: min(420px, 90vw); height: 8px; background: #0f172a; border: 1px solid #164e63; margin: 18px 0 6px; }
+  #mic { height: 100%; width: 0%; background: #22d3ee; transition: width .1s; }
+  .card { width: min(560px, 94vw); background: #0f172a; border: 1px solid #164e63; border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+  .label { font-size: 11px; letter-spacing: .2em; color: #64748b; }
+  .val { margin-top: 4px; font-size: 15px; line-height: 1.5; }
+  #log { list-style: none; font-size: 13px; }
+  #log li { padding: 5px 0; border-bottom: 1px solid #1e293b; }
+  #log .t { color: #64748b; margin-right: 8px; }
+  .tool { color: #fbbf24; } .reply { color: #34d399; } .heard { color: #a5f3fc; }
+  input, button { background: #020617; color: #a5f3fc; border: 1px solid #164e63; border-radius: 6px; padding: 9px 12px; font-size: 14px; }
+  input { width: min(420px, 70vw); } button { cursor: pointer; }
+  button:hover { border-color: #22d3ee; }
+  form { margin-top: 16px; display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+  <h1>J.A.R.V.I.S.</h1>
+  <div class="sub">LOCAL ONLY &nbsp;•&nbsp; <span id="model">qwen3:4b</span> &nbsp;•&nbsp; <span id="ollama">OLLAMA: —</span></div>
+  <div class="core Idle" id="core">IDLE</div>
+  <div class="bar-wrap"><div id="mic"></div></div>
+  <div style="font-size:12px;color:#64748b">MIC LEVEL</div>
+
+  <div class="card"><div class="label">LAST HEARD</div><div class="val" id="heard">—</div></div>
+  <div class="card"><div class="label">LAST RESPONSE</div><div class="val" id="reply">—</div></div>
+  <div class="card"><div class="label">TOOL LOG</div><ul id="log"></ul></div>
+
+  <form id="cmd"><input id="text" placeholder="Type a command — e.g. what time is it?" autocomplete="off"><button type="submit">Send</button></form>
+
+<script>
+async function tick() {
+  try {
+    const s = await (await fetch('/api/state')).json();
+    const core = document.getElementById('core');
+    core.textContent = s.status.toUpperCase();
+    core.className = 'core ' + s.status;
+    document.getElementById('mic').style.width = (s.mic_level * 100) + '%';
+    document.getElementById('heard').textContent = s.last_heard || '—';
+    document.getElementById('reply').textContent = s.last_response || '—';
+    document.getElementById('model').textContent = s.model;
+    document.getElementById('ollama').textContent = 'OLLAMA: ' + (s.ollama_ok ? 'ONLINE' : 'OFFLINE — LOCAL ROUTER');
+    document.getElementById('log').innerHTML = s.log.slice(-10).reverse().map(e =>
+      `<li><span class="t">${e.t}</span><span class="${e.kind}">${e.text}</span></li>`).join('');
+  } catch (e) { /* server restarting — retry next tick */ }
+}
+setInterval(tick, 500); tick();
+document.getElementById('cmd').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const el = document.getElementById('text');
+  if (!el.value.trim()) return;
+  await fetch('/api/command', { method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ text: el.value }) });
+  el.value = '';
+});
+</script>
+</body>
+</html>
